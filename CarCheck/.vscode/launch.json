@@ -1,0 +1,23 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "stlinkgdbtarget",
+            "request": "launch",
+            "name": "CarCheck | ST-Link | Debug",
+            "origin": "snippet",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "CarCheck: build",
+            "runEntry": "main",
+            "serverPort": "61334",
+            "liveWatch": {
+                "enabled": false
+            },
+            "imagesAndSymbols": [
+                {
+                    "imageFileName": "${workspaceFolder}/build/Debug/CarCheck.elf"
+                }
+            ]
+        }
+    ]
+}

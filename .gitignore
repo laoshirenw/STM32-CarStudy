@@ -1,0 +1,21 @@
+# STM32Cube, CMake and editor caches
+**/build/
+**/mx.scratch/
+**/.cache/
+**/.clangd/
+**/CMakeUserPresets.json
+**/compile_commands.json
+**/.vs/
+*.o
+*.obj
+*.elf
+*.bin
+*.hex
+*.map
+*.su
+*.pdb
+*.ilk
+*.exe
+*.log
+Thumbs.db
+.DS_Store

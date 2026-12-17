@@ -1,0 +1,49 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "process",
+            "command": "${env:LOCALAPPDATA}/stm32cube/bundles/cmake/4.4.3+st.1/bin/cmake.exe",
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "PATH": "${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin/;${env:LOCALAPPDATA}/stm32cube/bundles/ninja/1.13.2+st.1/bin/;${env:LOCALAPPDATA}/stm32cube/bundles/cmake/4.4.3+st.1/bin/;${env:PATH}"
+                }
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "label": "CarCheck: configure",
+            "args": [
+                "--preset",
+                "Debug"
+            ]
+        },
+        {
+            "type": "process",
+            "command": "${env:LOCALAPPDATA}/stm32cube/bundles/cmake/4.4.3+st.1/bin/cmake.exe",
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "PATH": "${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin/;${env:LOCALAPPDATA}/stm32cube/bundles/ninja/1.13.2+st.1/bin/;${env:LOCALAPPDATA}/stm32cube/bundles/cmake/4.4.3+st.1/bin/;${env:PATH}"
+                }
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "label": "CarCheck: build",
+            "args": [
+                "--build",
+                "--preset",
+                "Debug",
+                "--parallel",
+                "6"
+            ],
+            "dependsOn": "CarCheck: configure",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ]
+}
