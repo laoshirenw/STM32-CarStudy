@@ -36,6 +36,8 @@ session.exe
 
 ## 实车验证与发布复测
 
-老实人w 已在实车上验证 CarCheck 的蓝牙遥控、三挡调速、循迹、避障和 OLED 显示。实车结论只针对测试所用车辆。更换硬件后请重新检查供电、方向、制动距离、探头黑白极性、OLED 型号和舵机端点。
+老实人w 已在实车上验证过 CarCheck 的蓝牙遥控、三挡调速、循迹、避障和 OLED 显示。本次发布复测在电脑上完成，未测量新参数对应的实车转角。实车结论只针对测试所用车辆。更换硬件后请重新检查供电、方向、制动距离、探头黑白极性、OLED 型号和舵机端点。
 
-发布复测使用 Arm GCC 15.3.1，CarCheck 的 Debug 构建占用 Flash 24648 B、RAM 2672 B。CarLab 的 12 个 LAB 构建结果与上表一致。MSVC C11 测试分别输出 `PASS 47 checks` 和 `PASS session`。本次复测未连接开发板。
+发布复测使用 Arm GCC 15.3.1，CarCheck 的 Debug 构建占用 Flash 24924 B、RAM 2672 B。CarLab 的 12 个 LAB 构建结果与上表一致。MSVC C11 测试分别输出 `PASS 47 checks` 和 `PASS session`。本次复测未连接开发板。
+
+CarCheck 的 [导航测试](../CarCheck/Tests/navigation.c) 也通过了 234 项断言，覆盖单帧异常、同向恢复、出弯确认、越线纠偏、回波重试和分段右转。[编译和运行说明](../CarCheck/README.md) 见文末的验证范围。

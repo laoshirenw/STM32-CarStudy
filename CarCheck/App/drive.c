@@ -145,6 +145,7 @@ static void StartCorner(Nav *nav, int direction, uint32_t now)
     nav->turn_at = now;
     nav->phase = ROLL;
     nav->since = now;
+    nav->stable_samples = 0;
     Steer(nav, direction, 0);
 }
 
@@ -163,7 +164,19 @@ static void CornerStep(Nav *nav, uint8_t pattern, uint32_t now)
         }
     }
 
-    if (pattern == TR_1001 || pattern == TR_1011 || pattern == TR_1101) {
+    // 入弯时可能再次扫到原来的直线。先完成最短转向，再连续确认新线。
+    int can_exit = nav->phase == SEEK || age >= CORNER_MIN_MS;
+    int near_center = pattern == TR_1001 || pattern == TR_1011 || pattern == TR_1101;
+    // 原地找线时可能直接越过中间两路。若对侧外探头连续见线，改为反向纠偏。
+    int crossed = nav->phase == SEEK &&
+                  ((nav->turn == TURN_LEFT && pattern == TR_1110) ||
+                   (nav->turn == TURN_RIGHT && pattern == TR_0111));
+    if (can_exit && (near_center || crossed)) {
+        int changed_side = nav->line_bits != TR_1001 && pattern != TR_1001;
+        if (nav->line_bits != pattern && (crossed || changed_side)) {
+            nav->stable_samples = 0;
+        }
+        nav->line_bits = pattern;
         nav->stable_samples++;
         if (nav->stable_samples >= 2) {
             FollowLine(nav, pattern, now);
@@ -207,13 +220,28 @@ static void BridgeGap(Nav *nav, uint32_t now)
     }
 }
 
+static uint8_t RecoveryPattern(uint8_t pattern)
+{
+    // 同侧的内外探头交替见线，也能连续确认纠偏方向。
+    if (pattern == TR_1110) return TR_1101;
+    if (pattern == TR_0111) return TR_1011;
+    return pattern;
+}
+
 void Track(Nav *nav, uint8_t pattern, uint32_t now)
 {
     enum { RECOVERY_SAMPLES = 3 };
     if (nav->phase == FAULT) return;
     if (pattern == TR_0000 || pattern == TR_0110) {
-        WaitForLine(nav, now);
-        return;
+        if (nav->ambiguous_line || (nav->out.left == 0 && nav->out.right == 0)) {
+            WaitForLine(nav, now);
+            return;
+        }
+        // 行驶中只容忍一次异常，按丢线处理，不能延长搜线或过弯时限。
+        nav->ambiguous_line = 1;
+        pattern = TR_1111;
+    } else {
+        nav->ambiguous_line = 0;
     }
     if (nav->phase == ROLL || nav->phase == SEEK) {
         CornerStep(nav, pattern, now);
@@ -224,8 +252,9 @@ void Track(Nav *nav, uint8_t pattern, uint32_t now)
         return;
     }
     if (nav->phase == WAIT_LINE) {
-        if (pattern != nav->line_bits) {
-            nav->line_bits = pattern;
+        uint8_t recovery = RecoveryPattern(pattern);
+        if (recovery != nav->line_bits) {
+            nav->line_bits = recovery;
             nav->stable_samples = 0;
         }
         nav->stable_samples++;

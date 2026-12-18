@@ -4,12 +4,13 @@
 enum {
     TRACK_CRUISE_PWM = 2800,
     TRACK_OUTER_PWM = 3000,
-    TRACK_INNER_PWM = 2100,
-    TRACK_EDGE_PWM = 1400,
+    TRACK_INNER_PWM = 1800,
+    TRACK_EDGE_PWM = 1000,
     TRACK_PWM_STEP = 400,
     LINE_GAP_MS = 120,
     TURN_MEMORY_MS = 100,
     CURVE_GAP_MS = 500,
+    CORNER_MIN_MS = 80,
     CORNER_ROLL_MS = 120,
     SEEK_WHITE_LIMIT_MS = 600,
     SEEK_TIMEOUT_MS = 1200,
@@ -18,14 +19,14 @@ enum {
     AVOID_TURN_PWM = 2500,
     AVOID_STOP_CM = 20,
     AVOID_SETTLE_MS = 500,
-    AVOID_RETRY_MS = 200,
+    AVOID_RETRY_MS = 50,
     AVOID_SIDE_TRIES = 3,
     AVOID_CONFIRM = 2,
     AVOID_MAX_PANS = 2,
     AVOID_BACK_MS = 500,
     AVOID_CORNER_BACK_MS = 300,
     AVOID_BRAKE_MS = 200,
-    AVOID_SPIN_MS = 600,
+    AVOID_SPIN_MS = 360,  // 每段车身右转的时间，单位 ms。舵机角度在 check.h 设置。
     AVOID_MAX_SPINS = 4,
     AVOID_CLEAR_RUN_MS = 1000
 };
@@ -66,6 +67,7 @@ typedef struct {
     int angle;
     Wheels out;
     uint8_t line_bits;
+    uint8_t ambiguous_line;
     uint8_t stable_samples;
     uint8_t scan_tries;
     uint8_t pan_count;
